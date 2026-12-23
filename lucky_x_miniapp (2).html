@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>Frog Case / LUCKY X</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root{--bg:#09090d;--card:#151520;--card2:#221c47;--accent:#6b3df5;--accent2:#a32cc4;--txt:#f5f5fa;--mut:#9c9cb0;--ok:#22c55e}
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,sans-serif;padding-bottom:76px}
+    .top{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:rgba(9,9,13,.92);backdrop-filter:blur(8px);border-bottom:1px solid #1e1e2c}
+    .pill{display:flex;align-items:center;gap:8px;background:#1c1c28;padding:6px 12px;border-radius:999px;font-weight:700}
+    .pill button{border:0;background:var(--accent);color:#fff;width:22px;height:22px;border-radius:50%;font-weight:800;cursor:pointer}
+    .wrap{padding:14px}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .banner{border-radius:16px;padding:16px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+    .card{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid #2b2646;border-radius:16px;padding:14px;text-align:center;cursor:pointer}
+    .price{display:inline-block;margin-top:8px;background:rgba(0,0,0,.35);padding:4px 10px;border-radius:999px;font-size:13px;font-weight:700}
+    .btn{width:100%;border:0;border-radius:14px;padding:13px;font-weight:700;font-size:15px;cursor:pointer;background:#fff;color:#09090d}
+    .btn.sec{background:#232333;color:var(--txt);margin-top:8px}
+    .slots{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;background:#12121a;padding:10px;border-radius:14px;margin:12px 0}
+    .cell{background:#1b1b27;border-radius:10px;aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:22px}
+    .nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);background:#101018;border-top:1px solid #222232;padding:6px 4px}
+    .nav button{background:0;border:0;color:var(--mut);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+    .nav button.active{color:#fff;font-weight:700}
+    .mut{color:var(--mut);font-size:13px}
+    .row{display:flex;justify-content:space-between;align-items:center;background:var(--card);padding:12px 14px;border-radius:14px;margin-bottom:8px}
+    .hide{display:none}
+  </style>
+</head>
+<body>
+  <div class="top">
+    <div><strong>Frog Case</strong> <span class="mut">· LUCKY X</span></div>
+    <div class="pill">⭐ <span id="bal">0</span> <button onclick="openTopup()">+</button></div>
+  </div>
+
+  <div class="wrap">
+    <section id="tab-games">
+      <div class="banner" style="background:linear-gradient(90deg,#26243b,#3b335c)" onclick="openFreeCase()">
+        <div><div><strong>Бесплатно</strong></div><div class="mut">Бесплатные кейсы и задания</div></div><div>🎁</div>
+      </div>
+      <div class="banner" style="background:linear-gradient(90deg,#0f4c5c,#1f7a8c)" onclick="spinMode('Pilot',100)">
+        <div><div><strong>Pilot</strong></div><div class="mut">Перелетите через болото</div></div><div>🐸</div>
+      </div>
+      <div class="banner" style="background:linear-gradient(90deg,#7f1d1d,#b91c1c)" onclick="showCases()">
+        <div><div><strong>Кейсы</strong></div><div class="mut">Открывайте кейсы и получайте призы</div></div><div>👜</div>
+      </div>
+      <div class="banner" style="background:linear-gradient(90deg,#7c2d12,#ea580c)" onclick="spinMode('Апгрейд',200)">
+        <div><div><strong>Апгрейд</strong></div><div class="mut">Улучшите свои подарки или звёзды</div></div><div>📈</div>
+      </div>
+      <div class="banner" style="background:linear-gradient(90deg,#312e81,#6d28d9)" onclick="spinMode('Краш',150)">
+        <div><div><strong>Краш</strong></div><div class="mut">Успейте забрать выигрыш</div></div><div>🚀</div>
+      </div>
+
+      <h3>Рулетка со звёздами</h3>
+      <div class="grid2" id="star-cases"></div>
+
+      <h3>Слоты (демо-сетка)</h3>
+      <div class="slots" id="slots-grid"></div>
+      <button class="btn" onclick="spinSlots()">Крутить (25 ⭐)</button>
+    </section>
+
+    <section id="tab-contests" class="hide">
+      <h3>Розыгрыши</h3>
+      <div class="card"><div><strong>21 приз</strong> · 781 участник</div><div class="mut">Активные / Ваши / История</div></div>
+    </section>
+
+    <section id="tab-leaders" class="hide">
+      <h3>Лидеры</h3>
+      <div class="row"><span>1. Топ-игрок</span><strong>234 576 ⭐</strong></div>
+      <div class="row"><span>2. Keny</span><strong>203 788 ⭐</strong></div>
+    </section>
+
+    <section id="tab-shop" class="hide">
+      <h3>Магазин подарков</h3>
+      <div class="grid3" id="shop-grid"></div>
+    </section>
+
+    <section id="tab-profile" class="hide">
+      <div class="card" style="margin-bottom:12px">
+        <div class="mut">Баланс звёзд</div>
+        <div style="font-size:28px;font-weight:800;margin:6px 0">⭐ <span id="bal2">0</span></div>
+        <div class="grid2">
+          <button class="btn sec" onclick="requestWithdraw()">Вывести</button>
+          <button class="btn" onclick="openTopup()">Пополнить</button>
+        </div>
+      </div>
+      <div class="card">
+        <div><strong>Пригласите друзей</strong></div>
+        <div class="mut">Получайте 10% от их пополнений</div>
+        <button class="btn sec" onclick="copyRef()">Скопировать реф-ссылку</button>
+      </div>
+    </section>
+  </div>
+
+  <nav class="nav">
+    <button class="active" data-t="games" onclick="setTab('games',this)">🎮<span>Игры</span></button>
+    <button data-t="contests" onclick="setTab('contests',this)">🎟️<span>Конкурсы</span></button>
+    <button data-t="leaders" onclick="setTab('leaders',this)">🏆<span>Лидеры</span></button>
+    <button data-t="shop" onclick="setTab('shop',this)">🛍️<span>Магазин</span></button>
+    <button data-t="profile" onclick="setTab('profile',this)">👤<span>Профиль</span></button>
+  </nav>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) { tg.ready(); tg.expand(); }
+
+    const PAYMENT_BOT = "StarsPaymentsLuckybot";
+    let balance = 0; // Демо-локальный кэш; реальное списание/начисление должно идти через твой бэкенд
+    const CASES = [
+      ["Пробный",100],["Факел",200],["Любитель",250],["Ценитель",350],
+      ["Охотник",500],["Лягушка",600],["Счастливчик",1000],["Богач",1500]
+    ];
+    const GIFTS = [
+      ["2025",440],["Банан",440],["Котёл",440],["Кролик",440],["Лупа",441],["Яйцо",441]
+    ];
+    const SYMS = ["💋","🧱","🍭","🎂","🐈","🍑","💎"];
+
+    function renderBal(){
+      document.getElementById("bal").textContent = balance;
+      document.getElementById("bal2").textContent = balance;
+    }
+    function setTab(name, el){
+      document.querySelectorAll("section").forEach(s => s.classList.add("hide"));
+      document.getElementById("tab-" + name).classList.remove("hide");
+      document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
+      el.classList.add("active");
+    }
+    function openTopup() {
+      const url = `https://t.me/${PAYMENT_BOT}?start=deposit_100`;
+      if (tg?.openTelegramLink) tg.openTelegramLink(url);
+      else window.open(url, "_blank");
+    }
+    function requestWithdraw() {
+      const url = `https://t.me/${PAYMENT_BOT}?start=withdraw`;
+      if (tg?.openTelegramLink) tg.openTelegramLink(url);
+      else window.open(url, "_blank");
+    }
+    function copyRef() {
+      const uid = tg?.initDataUnsafe?.user?.id || "0";
+      const link = `https://t.me/${PAYMENT_BOT}?start=ref_${uid}`;
+      navigator.clipboard?.writeText(link);
+      alert("Реф-ссылка скопирована: " + link);
+    }
+    function openFreeCase(){
+      balance += 10; renderBal();
+      alert("Бесплатный кейс: +10 ⭐ (локальный демо-режим)");
+    }
+    function showCases(){ setTab("games", document.querySelector('[data-t="games"]')); }
+    function spinMode(name, cost){
+      if (balance < cost) return alert("Недостаточно звёзд для " + name + " (" + cost + " ⭐).");
+      balance -= cost;
+      const mult = Math.random() < 0.45 ? 1.5 : 0;
+      const win = Math.floor(cost * mult);
+      balance += win; renderBal();
+      alert(name + ": " + (win ? "выигрыш " + win + " ⭐" : "мимо"));
+    }
+    function spinSlots(){
+      const cost = 25;
+      if (balance < cost) return alert("Нужно 25 ⭐");
+      balance -= cost;
+      const cells = [...document.querySelectorAll(".cell")];
+      cells.forEach(c => c.textContent = SYMS[Math.floor(Math.random()*SYMS.length)]);
+      if (Math.random() < 0.25) balance += 60;
+      renderBal();
+    }
+    const sc = document.getElementById("star-cases");
+    CASES.forEach(([n,p]) => {
+      const d = document.createElement("div");
+      d.className = "card";
+      d.innerHTML = `<div><strong>${n}</strong></div><div class="price">⭐ ${p}</div>`;
+      d.onclick = () => spinMode("Кейс " + n, p);
+      sc.appendChild(d);
+    });
+    const sg = document.getElementById("shop-grid");
+    GIFTS.forEach(([n,p]) => {
+      const d = document.createElement("div");
+      d.className = "card";
+      d.innerHTML = `<div>${n}</div><div class="price">⭐ ${p}</div>`;
+      d.onclick = () => alert("Покупка " + n + " за " + p + " ⭐ — подключи к API бота.");
+      sg.appendChild(d);
+    });
+    const grid = document.getElementById("slots-grid");
+    for (let i=0;i<25;i++){ const d=document.createElement("div"); d.className="cell"; d.textContent=SYMS[i%SYMS.length]; grid.appendChild(d); }
+    renderBal();
+  </script>
+</body>
+</html>
